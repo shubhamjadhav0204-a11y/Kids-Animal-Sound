@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#159b75">
+<title>Animal Sounds World</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#effaf3;color:#183c32}
+header{background:#159b75;color:white;padding:22px 15px;text-align:center}
+header h1{margin:0;font-size:27px}
+header p{margin:8px 0 0}
+.controls{padding:15px;display:flex;gap:8px;flex-wrap:wrap}
+input,select{padding:12px;border:1px solid #b8d9c5;border-radius:10px;font-size:16px;flex:1;min-width:130px}
+#animals{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:12px}
+.animal{background:white;border-radius:16px;padding:15px;text-align:center;box-shadow:0 2px 8px #0001}
+.pic{font-size:65px}
+.animal h3{margin:8px 0 4px}
+.animal p{margin:5px;color:#668077}
+button{background:#159b75;color:white;border:0;border-radius:10px;padding:10px 13px;font-size:15px;cursor:pointer}
+.animal button{margin-top:7px}
+footer{text-align:center;padding:20px;color:#668077}
+</style>
+</head>
+<body>
+<header>
+<h1>🐾 Animal Sounds World</h1>
+<p>Discover animals and learn their names!</p>
+</header>
+
+<div class="controls">
+<input id="search" placeholder="🔍 Search animals..." oninput="showAnimals()">
+<select id="category" onchange="showAnimals()">
+<option value="All">All Animals</option>
+<option value="Wild">Wild Animals</option>
+<option value="Farm">Farm Animals</option>
+<option value="Bird">Birds</option>
+<option value="Insect">Insects</option>
+<option value="Sea">Sea Animals</option>
+</select>
+<select id="language" onchange="showAnimals()">
+<option value="en">English</option>
+<option value="hi">हिन्दी</option>
+<option value="mr">मराठी</option>
+</select>
+</div>
+
+<div id="animals"></div>
+
+<footer>
+<p>🌍 Animal Sounds World</p>
+<p>Learn • Listen • Discover</p>
+</footer>
+
+<script>
+const data=[
+["Lion","शेर","सिंह","🦁","Wild"],
+["Tiger","बाघ","वाघ","🐯","Wild"],
+["Elephant","हाथी","हत्ती","🐘","Wild"],
+["Monkey","बंदर","माकड","🐒","Wild"],
+["Giraffe","जिराफ","जिराफ","🦒","Wild"],
+["Zebra","ज़ेब्रा","झेब्रा","🦓","Wild"],
+["Bear","भालू","अस्वल","🐻","Wild"],
+["Fox","लोमड़ी","कोल्हा","🦊","Wild"],
+["Wolf","भेड़िया","लांडगा","🐺","Wild"],
+["Deer","हिरण","हरिण","🦌","Wild"],
+["Rabbit","खरगोश","ससा","🐰","Wild"],
+["Dog","कुत्ता","कुत्रा","🐶","Farm"],
+["Cat","बिल्ली","मांजर","🐱","Farm"],
+["Cow","गाय","गाय","🐮","Farm"],
+["Goat","बकरी","शेळी","🐐","Farm"],
+["Sheep","भेड़","मेंढी","🐑","Farm"],
+["Horse","घोड़ा","घोडा","🐴","Farm"],
+["Pig","सूअर","डुक्कर","🐷","Farm"],
+["Hen","मुर्गी","कोंबडी","🐔","Farm"],
+["Duck","बतख","बदक","🦆","Farm"],
+["Eagle","चील","गरुड","🦅","Bird"],
+["Parrot","तोता","पोपट","🦜","Bird"],
+["Peacock","मोर","मोर","🦚","Bird"],
+["Owl","उल्लू","घुबड","🦉","Bird"],
+["Pigeon","कबूतर","कबूतर","🐦","Bird"],
+["Sparrow","गौरैया","चिमणी","🐦","Bird"],
+["Butterfly","तितली","फुलपाखरू","🦋","Insect"],
+["Bee","मधुमक्खी","मधमाशी","🐝","Insect"],
+["Ant","चींटी","मुंगी","🐜","Insect"],
+["Ladybug","लेडीबर्ड","कवडी","🐞","Insect"],
+["Fish","मछली","मासा","🐟","Sea"],
+["Shark","शार्क","शार्क","🦈","Sea"],
+["Dolphin","डॉल्फिन","डॉल्फिन","🐬","Sea"],
+["Whale","व्हेल","देवमासा","🐳","Sea"],
+["Octopus","ऑक्टोपस","ऑक्टोपस","🐙","Sea"],
+["Crab","केकड़ा","खेकडा","🦀","Sea"]
+];
+
+function showAnimals(){
+const q=document.getElementById("search").value.toLowerCase();
+const c=document.getElementById("category").value;
+const lang=document.getElementById("language").value;
+const names={en:0,hi:1,mr:2};
+const root=document.getElementById("animals");
+root.innerHTML="";
+data.filter(a=>(c==="All"||a[4]===c)&&a.slice(0,3).join(" ").toLowerCase().includes(q))
+.forEach(a=>{
+const card=document.createElement("div");
+card.className="animal";
+const name=a[names[lang]];
+card.innerHTML=`<div class="pic">${a[3]}</div><h3></h3><p></p><button>🔊 Learn Name</button>`;
+card.querySelector("h3").textContent=name;
+card.querySelector("p").textContent=a[0];
+card.querySelector("button").onclick=()=>speak(name,lang);
+root.appendChild(card);
+});
+if(!root.children.length)root.textContent="No animals found.";
+}
+
+function speak(name,lang){
+if(!("speechSynthesis" in window)){
+alert("Speech is not supported in this browser.");
+return;
+}
+speechSynthesis.cancel();
+const voice=new SpeechSynthesisUtterance(name);
+voice.lang=lang==="hi"?"hi-IN":lang==="mr"?"mr-IN":"en-IN";
+speechSynthesis.speak(voice);
+}
+showAnimals();
+</script>
+</body>
+</html>
