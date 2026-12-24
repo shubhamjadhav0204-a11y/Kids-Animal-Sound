@@ -1,4 +1,3 @@
-
 name: Build Animal Sounds World Android
 
 on:
@@ -21,24 +20,28 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Install Android SDK packages
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses || true
+          "$SDKMANAGER" --install \
+            "platform-tools" \
+            "platforms;android-36" \
+            "build-tools;36.0.0"
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.13'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Extract Android project
         run: |
           unzip -q AnimalSoundsWorld-Android-Media-Ready.zip -d .
-          yes | sdkmanager --licenses
-          sdkmanager "platforms;android-36" "build-tools;36.0.0"
 
-      - name: Build APK and AAB
+      - name: Build Android APK and AAB
         run: |
           cd AnimalSoundsWorld-Android
-          gradle assembleDebug bundleRelease
+          gradle --no-daemon assembleDebug bundleRelease
 
       - name: Upload Android builds
         uses: actions/upload-artifact@v4
